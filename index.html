@@ -103,6 +103,19 @@
   nav a { color: var(--muted); }
   nav a:hover { color: var(--ink); text-decoration: none; }
 
+  .about {
+    border-top: 1px solid var(--line);
+    margin-top: 2rem;
+    padding: 3rem 0 2rem;
+  }
+  .about .section-head { margin-bottom: 1rem; }
+  .about .prose { max-width: 40rem; margin: 0 auto; }
+  .about .prose p { color: var(--muted); text-align: center; }
+  .about .prose p + p { margin-top: 0.9rem; }
+  .about .prose strong { color: var(--ink); }
+  .about .prose a { color: var(--indigo); }
+  .about .prose a:hover { color: var(--ink); }
+
   main { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
 
   .hero { text-align: center; padding: 3.6rem 0 2rem; position: relative; }
@@ -354,6 +367,7 @@
     <a href="#ventures">Ventures</a>
     <a href="#story">Story</a>
     <a href="#contact">Contact</a>
+    <a href="company.html">Company</a>
   </nav>
 </header>
 
@@ -419,12 +433,20 @@
     <h2 class="section-head">Contact</h2>
     <p>Say hello — <a class="cta" href="mailto:hello@cuvane.com">hello@cuvane.com</a>.</p>
   </section>
+  <section class="about" id="company">
+    <h2 class="section-head">Company</h2>
+    <div class="prose">
+      <p>Cuvane is owned and operated by <strong>Michael Flanagan LLC</strong>, a registered limited liability company in the United States.</p>
+      <p>All Cuvane brands, ventures, and products are developed, produced, and published by Michael Flanagan LLC. The Cuvane name, its ventures, and their content are the intellectual property of Michael Flanagan LLC.</p>
+      <p>For any inquiry, email <a href="mailto:hello@cuvane.com">hello@cuvane.com</a> or read the <a href="company.html">Company &amp; Copyright</a> page.</p>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="inner">
-    <span>&copy; 2026 Cuvane</span>
-    <span><a href="mailto:hello@cuvane.com">hello@cuvane.com</a> &middot; <a href="mail/">Mail</a> &middot; <a href="aura/">Aura theme</a></span>
+    <span>&copy; 2026 Cuvane &middot; Michael Flanagan LLC</span>
+    <span><a href="mailto:hello@cuvane.com">hello@cuvane.com</a> &middot; <a href="mail/">Mail</a> &middot; <a href="aura/">Aura theme</a> &middot; <a href="company.html">Company</a></span>
   </div>
 </footer>
 
