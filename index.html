@@ -463,28 +463,36 @@
   </div>
 </footer>
 
-<!-- Cuve: Cuvane's AI voice guide (Vapi web call). Key below is the PUBLIC key, restricted to cuvane.com. -->
-<script>
-  (function () {
-    var apiKey = "237ed1c4-4c17-44b1-a1ff-94ec28d41196";  /* VAPI public key: restricted to cuvane.com + Cuve */
-    var assistant = "a7b59d8d-dd59-4342-b760-653fa2b71d4a";
-    if (!apiKey) return;
-    var g = document.createElement("script");
-    g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
-    g.defer = true; g.async = true;
-    g.onload = function () {
-      window.vapiSDK.run({
-        apiKey: apiKey, assistant: assistant,
-        config: {
-          position: "bottom-right", offset: "24px", width: "56px", height: "56px",
-          idle: { color: "rgb(99, 102, 241)", type: "pill", title: "Talk to Cuve", subtitle: "Cuvane's AI guide", icon: "https://unpkg.com/lucide-static@0.321.0/icons/mic.svg" },
-          loading: { color: "rgb(129, 140, 248)", type: "pill", title: "Connecting...", subtitle: "One moment", icon: "https://unpkg.com/lucide-static@0.321.0/icons/loader-2.svg" },
-          active: { color: "rgb(11, 18, 32)", type: "pill", title: "Talking to Cuve", subtitle: "Tap to end", icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg" }
-        }
-      });
-    };
-    document.body.appendChild(g);
-  })();
+<!-- Cuve: Cuvane's AI voice guide (Vapi web call). The key is Vapi's PUBLIC key, restricted to cuvane.com and the Cuve assistant. -->
+<style>
+  .cuve-btn { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; display: flex; align-items: center; gap: .6rem; padding: .7rem 1.1rem .7rem .8rem; border-radius: 999px; border: 1px solid rgba(165,180,252,.45); background: #0b1220; color: #eef1f8; font: 600 .95rem/1.2 inherit; cursor: pointer; box-shadow: 0 0 1.6rem rgba(99,102,241,.35); }
+  .cuve-btn:hover { border-color: #a5b4fc; }
+  .cuve-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+  .cuve-btn .orb { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0e7ff, #818cf8 55%, #6366f1); flex: none; }
+  .cuve-btn small { display: block; font-weight: 400; font-size: .75rem; color: #b8c0e0; }
+  .cuve-btn.live .orb { animation: cuvepulse 1.2s ease-in-out infinite; }
+  @keyframes cuvepulse { 50% { transform: scale(1.15); box-shadow: 0 0 1rem #818cf8; } }
+  @media (prefers-reduced-motion: reduce) { .cuve-btn.live .orb { animation: none; } }
+</style>
+<button class="cuve-btn" id="cuve-btn" type="button" hidden><span class="orb" aria-hidden="true"></span><span><span id="cuve-title">Talk to Cuve</span><small id="cuve-sub">Cuvane's AI guide</small></span></button>
+<script type="module">
+  import Vapi from "https://cdn.jsdelivr.net/npm/@vapi-ai/web@2/+esm";
+  const apiKey = "237ed1c4-4c17-44b1-a1ff-94ec28d41196";
+  const assistant = "a7b59d8d-dd59-4342-b760-653fa2b71d4a";
+  const btn = document.getElementById("cuve-btn"), title = document.getElementById("cuve-title"), sub = document.getElementById("cuve-sub");
+  const vapi = new Vapi(apiKey);
+  let state = "idle";
+  const set = (s, t, u) => { state = s; title.textContent = t; sub.textContent = u; btn.classList.toggle("live", s === "live"); };
+  btn.hidden = false;
+  btn.addEventListener("click", async () => {
+    if (state === "idle") {
+      set("connecting", "Connecting…", "Allow your microphone");
+      try { await vapi.start(assistant); } catch (e) { set("idle", "Talk to Cuve", "Couldn't connect. Tap to try again"); }
+    } else { vapi.stop(); set("idle", "Talk to Cuve", "Cuvane's AI guide"); }
+  });
+  vapi.on("call-start", () => set("live", "Talking to Cuve", "Tap to end"));
+  vapi.on("call-end", () => set("idle", "Talk to Cuve", "Cuvane's AI guide"));
+  vapi.on("error", () => set("idle", "Talk to Cuve", "Couldn't connect. Tap to try again"));
 </script>
 </body>
 </html>
