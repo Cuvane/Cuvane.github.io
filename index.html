@@ -204,6 +204,16 @@
     margin-bottom: 1.8rem;
   }
 
+  .grid.featured { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .grid.featured .card { padding: 1.8rem; }
+  .grid.featured .card h3 { font-size: 1.3rem; }
+  .lab { margin-top: 2.2rem; }
+  .lab-head { font-size: .95rem; font-weight: 600; color: var(--muted); margin-bottom: .8rem; }
+  .lab ul { list-style: none; display: grid; gap: .6rem; }
+  .lab li { display: flex; gap: .9rem; align-items: flex-start; padding: .8rem 1rem; border: 1px dashed var(--line); border-radius: .7rem; }
+  .lab li .ic { width: 1.6rem; height: 1.6rem; flex: none; opacity: .7; margin: .1rem 0 0; }
+  .lab li strong { display: block; font-size: .95rem; }
+  .lab li span { color: var(--muted); font-size: .88rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
   .card {
     background: var(--card);
@@ -395,13 +405,7 @@
 
   <section id="ventures">
     <h2 class="section-head">Ventures</h2>
-    <div class="grid">
-      <div class="card">
-        <svg class="ic"><use href="#ic-jarvis"/></svg>
-        <h3>Jarvis</h3>
-        <p>An AI company operating system and executive assistant that runs the business.</p>
-        <span class="tag">Flagship</span>
-      </div>
+    <div class="grid featured">
       <a class="card" href="services/">
         <svg class="ic"><use href="#ic-sbs"/></svg>
         <h3>Cuvane SBS</h3>
@@ -414,18 +418,14 @@
         <p>The CRM for real estate investors, wholesalers, and creative finance — find the diamond in every deal.</p>
         <span class="tag live">Live</span>
       </a>
-      <div class="card">
-        <svg class="ic"><use href="#ic-drive"/></svg>
-        <h3>DriveHelp</h3>
-        <p>A driver assistant application that keeps attention on the road.</p>
-        <span class="tag">Coming soon</span>
-      </div>
-      <a class="card" href="personalai/">
-        <svg class="ic"><use href="#ic-personal"/></svg>
-        <h3>PersonalAI</h3>
-        <p>A personal intelligence and memory layer for the everyday — the OS for your life.</p>
-        <span class="tag">In development</span>
-      </a>
+    </div>
+    <div class="lab">
+      <h3 class="lab-head">In the lab</h3>
+      <ul>
+        <li><svg class="ic"><use href="#ic-jarvis"/></svg><div><strong>Jarvis</strong><span>An AI company operating system and executive assistant that runs the business.</span></div></li>
+        <li><svg class="ic"><use href="#ic-personal"/></svg><div><strong>PersonalAI</strong><span>A personal intelligence and memory layer for the everyday.</span></div></li>
+        <li><svg class="ic"><use href="#ic-drive"/></svg><div><strong>DriveHelp</strong><span>A driver assistant that keeps attention on the road.</span></div></li>
+      </ul>
     </div>
   </section>
 
@@ -463,5 +463,28 @@
   </div>
 </footer>
 
+<!-- Cuve: Cuvane's AI voice guide (Vapi web call). Key below is the PUBLIC key, restricted to cuvane.com. -->
+<script>
+  (function () {
+    var apiKey = "237ed1c4-4c17-44b1-a1ff-94ec28d41196";  /* VAPI public key: restricted to cuvane.com + Cuve */
+    var assistant = "a7b59d8d-dd59-4342-b760-653fa2b71d4a";
+    if (!apiKey) return;
+    var g = document.createElement("script");
+    g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+    g.defer = true; g.async = true;
+    g.onload = function () {
+      window.vapiSDK.run({
+        apiKey: apiKey, assistant: assistant,
+        config: {
+          position: "bottom-right", offset: "24px", width: "56px", height: "56px",
+          idle: { color: "rgb(99, 102, 241)", type: "pill", title: "Talk to Cuve", subtitle: "Cuvane's AI guide", icon: "https://unpkg.com/lucide-static@0.321.0/icons/mic.svg" },
+          loading: { color: "rgb(129, 140, 248)", type: "pill", title: "Connecting...", subtitle: "One moment", icon: "https://unpkg.com/lucide-static@0.321.0/icons/loader-2.svg" },
+          active: { color: "rgb(11, 18, 32)", type: "pill", title: "Talking to Cuve", subtitle: "Tap to end", icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg" }
+        }
+      });
+    };
+    document.body.appendChild(g);
+  })();
+</script>
 </body>
 </html>
