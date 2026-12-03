@@ -489,12 +489,21 @@
   btn.addEventListener("click", async () => {
     if (state === "idle") {
       set("connecting", "Connecting…", "Allow your microphone");
-      try { await vapi.start(assistant); } catch (e) { set("idle", "Talk to Cuve", "Couldn't connect. Tap to try again"); }
+      try { const call = await vapi.start(assistant); if (!call) fail(lastErr || "no call"); } catch (e) { fail(e); }
     } else { vapi.stop(); set("idle", "Talk to Cuve", "Cuvane's AI guide"); }
   });
   vapi.on("call-start", () => set("live", "Talking to Cuve", "Tap to end"));
   vapi.on("call-end", () => set("idle", "Talk to Cuve", "Cuvane's AI guide"));
-  vapi.on("error", () => set("idle", "Talk to Cuve", "Couldn't connect. Tap to try again"));
+  let lastErr = null;
+  function fail(e) {
+    const m = String((e && (e.error && (e.error.message || e.error.msg || e.error.type)) || (e && e.message) || e || "")).toLowerCase();
+    console.error("Cuve error", e);
+    const why = /permission|notallowed|denied/.test(m) ? "Allow the microphone, then tap again"
+      : /notfound|device|microphone/.test(m) ? "No microphone found"
+      : /401|403|unauthor|origin|key/.test(m) ? "Connection blocked (key)" : "Couldn't connect. Tap to try again";
+    set("idle", "Talk to Cuve", why);
+  }
+  vapi.on("error", (e) => { lastErr = e; if (state !== "idle") fail(e); });
 </script>
 </body>
 </html>
