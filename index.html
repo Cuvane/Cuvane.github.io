@@ -531,7 +531,7 @@
   function speak(text) {
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text.replace(/Cuve\b/g, "Kyoov").replace(/\bAI\b/g, "A. I.").replace(/C-U-V-E/gi, "Kyoov")); if (voice) u.voice = voice; u.rate = 1.02;
+    var u = new SpeechSynthesisUtterance(text.replace(/Cuve\b/g, "Cuuve").replace(/\bAI\b/g, "A. I.").replace(/C-U-V-E/gi, "Cuuve")); if (voice) u.voice = voice; u.rate = 1.02;
     u.onstart = function () { btn.classList.add("live"); mode("speaking"); }; u.onboundary = function () { if (!stage) return; stage.classList.add("beat"); setTimeout(function () { stage.classList.remove("beat"); }, 110); }; u.onend = function () { btn.classList.remove("live"); mode(""); if (!panel.hidden && SR) startListening(); };
     speechSynthesis.speak(u);
   }
