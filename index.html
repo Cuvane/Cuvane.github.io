@@ -413,7 +413,7 @@
       <svg class="machine" aria-hidden="true"><use href="#ic-machine"/></svg>
       <svg class="diamond-out" aria-hidden="true"><use href="#ic-diamond"/></svg>
     </button>
-    <p class="cuve-hint" id="cuve-hint">Tap the machine to talk to Cuve, our AI guide</p>
+    <p class="cuve-hint" id="cuve-hint">Tap the machine to talk to our AI guide</p>
     <button type="button" class="cuve-toggle" id="cuve-toggle" aria-controls="cuve-panel" aria-expanded="true" hidden>Hide chat</button>
     <div class="cuve-panel" id="cuve-panel" hidden role="dialog" aria-label="Chat with Cuve">
       <div class="cuve-log" id="cuve-log" aria-live="polite"></div>
@@ -503,6 +503,7 @@
   .cuve-panel.collapsed { display: none; }
   .cuve-log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; font-size: .92rem; }
   .cuve-log p { margin: 0; padding: .55rem .8rem; border-radius: .8rem; max-width: 85%; line-height: 1.45; }
+  .cuve-log b { color: #a5b4fc; font-weight: 600; }
   .cuve-log .bot { background: #161b2b; color: #eef1f8; align-self: flex-start; }
   .cuve-log .you { background: #312e81; color: #eef1f8; align-self: flex-end; }
   .cuve-form { display: flex; gap: .5rem; padding: .7rem; border-top: 1px solid #1d2333; }
@@ -515,71 +516,142 @@
 <button class="cuve-btn" id="cuve-btn" type="button" aria-expanded="false" aria-controls="cuve-panel" hidden><span class="orb" aria-hidden="true"></span><span><span id="cuve-title">Talk to Cuve</span><small id="cuve-sub">Cuvane's AI guide</small></span></button>
 <script>
 (function () {
+  // Britney (premium Vapi voice) answers first; after ~5 minutes, or if the premium voice can't start,
+  // Cuve takes over using the visitor's free browser voice and a small AI function.
   var API = "https://cuvane-cuve-api.netlify.app/.netlify/functions/chat";
-  var GREETING = "Hey, I'm Cuve, Cuvane's AI guide. Ask me what Cuvane is, who's behind it, or what we're building.";
+  var VAPI_KEY = "237ed1c4-4c17-44b1-a1ff-94ec28d41196", VAPI_ASSISTANT = "a7b59d8d-dd59-4342-b760-653fa2b71d4a";
+  var PREMIUM_SECONDS = 285;
+  var HANDOFF = "I've really enjoyed this. To keep our costs down, I'm handing you to Cuve, our lighter guide. Same knowledge, just a simpler voice. Go ahead and keep asking.";
+  var CUVE_HELLO = "Hi, Cuve here, picking up where Britney left off. What else would you like to know?";
+  var CUVE_SOLO = "Hey, I'm Cuve, Cuvane's AI guide. Ask me what Cuvane is, who's behind it, or what we're building.";
   var btn = document.getElementById("cuve-btn"), panel = document.getElementById("cuve-panel"), log = document.getElementById("cuve-log");
   var form = document.getElementById("cuve-form"), input = document.getElementById("cuve-input"), mic = document.getElementById("cuve-mic");
   var title = document.getElementById("cuve-title"), sub = document.getElementById("cuve-sub");
-  var stage = document.getElementById("cuve-stage"), hint = document.getElementById("cuve-hint");
-  function mode(m) { if (stage) { if (m) stage.dataset.cuve = m; else delete stage.dataset.cuve; } if (hint) hint.textContent = m === "listening" ? "Listening\u2026 go ahead" : m === "thinking" ? "Thinking\u2026" : m === "speaking" ? "Cuve is talking (tap to stop)" : (panel.hidden ? "Tap the machine to talk to Cuve, our AI guide" : "Tap the machine to talk"); }
+  var stage = document.getElementById("cuve-stage"), hint = document.getElementById("cuve-hint"), toggle = document.getElementById("cuve-toggle");
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false, busy = false, history = [], voice = null;
+  var who = "none", vapi = null, timer = null, handingOff = false;
   if (!SR) mic.hidden = true;
+
+  function mode(m) {
+    if (stage) { if (m) stage.dataset.cuve = m; else delete stage.dataset.cuve; }
+    if (!hint) return;
+    var name = who === "britney" ? "Britney" : "Cuve";
+    hint.textContent = m === "listening" ? "Listening… go ahead" : m === "thinking" ? "Thinking…" : m === "speaking" ? name + " is talking (tap to stop)"
+      : m === "connecting" ? "Connecting to Britney… allow your microphone" : (panel.hidden ? "Tap the machine to talk to our AI guide" : "Tap the machine to talk");
+  }
+  function beat() { if (!stage) return; stage.classList.add("beat"); setTimeout(function () { stage.classList.remove("beat"); }, 110); }
+  function add(cls, text, name) {
+    var p = document.createElement("p"); p.className = cls;
+    if (name) { var b = document.createElement("b"); b.textContent = name + ": "; p.appendChild(b); }
+    p.appendChild(document.createTextNode(text)); log.appendChild(p); log.scrollTop = log.scrollHeight;
+  }
   function pickVoice() {
     var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    var en = vs.filter(function (v) { return /^en(-|_)US/i.test(v.lang); });
-    var pref = ["Google US English", "Aaron", "Daniel", "Alex", "Fred", "Microsoft Guy", "Microsoft David"];
+    var pref = ["Samantha", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira", "Karen", "Moira", "Tessa"];
     for (var i = 0; i < pref.length; i++) { var f = vs.find(function (v) { return v.name.indexOf(pref[i]) === 0; }); if (f) return f; }
-    return en[0] || vs[0] || null;
+    return vs.find(function (v) { return /^en(-|_)US/i.test(v.lang); }) || vs[0] || null;
   }
   if (window.speechSynthesis) { voice = pickVoice(); speechSynthesis.onvoiceschanged = function () { voice = pickVoice(); }; }
-  function add(who, text) { var p = document.createElement("p"); p.className = who; p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight; }
-  function speak(text) {
+  function say(text) {
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text.replace(/Cuve\b/g, "Quve").replace(/\bAI\b/g, "A. I.").replace(/C-U-V-E/gi, "Quve")); if (voice) u.voice = voice; u.rate = 1.02;
-    u.onstart = function () { btn.classList.add("live"); mode("speaking"); }; u.onboundary = function () { if (!stage) return; stage.classList.add("beat"); setTimeout(function () { stage.classList.remove("beat"); }, 110); }; u.onend = function () { btn.classList.remove("live"); mode(""); if (!panel.hidden && SR) startListening(); };
+    var u = new SpeechSynthesisUtterance(text.replace(/Cuve\b/g, "Quve").replace(/\bAI\b/g, "A. I.").replace(/C-U-V-E/gi, "Quve"));
+    if (voice) u.voice = voice; u.rate = 1.02;
+    u.onstart = function () { btn.classList.add("live"); mode("speaking"); };
+    u.onboundary = beat;
+    u.onend = function () { btn.classList.remove("live"); mode(""); if (!panel.hidden && who === "cuve" && SR) startListening(); };
     speechSynthesis.speak(u);
   }
-  function ask(text) {
+
+  // ---------- Cuve (free) ----------
+  function startCuve(greeting) {
+    who = "cuve"; title.textContent = "Close chat"; sub.textContent = "Cuve, AI guide";
+    add("bot", greeting, "Cuve"); history.push({ role: "assistant", text: greeting }); say(greeting);
+    if (!SR) input.focus();
+  }
+  function askCuve(text) {
     text = (text || "").trim(); if (!text || busy) return;
-    add("you", text); history.push({ role: "user", text: text }); busy = true; sub.textContent = "Thinking\u2026"; mode("thinking");
+    add("you", text); history.push({ role: "user", text: text }); busy = true; mode("thinking");
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { history.push({ role: "assistant", text: j.text }); add("bot", j.text); speak(j.text); })
-      .catch(function () { add("bot", "Sorry, I can't answer right now. You can email hello@cuvane.com."); })
-      .then(function () { busy = false; sub.textContent = "Cuvane's AI guide"; if (stage && stage.dataset.cuve === "thinking") mode(""); });
+      .then(function (j) { history.push({ role: "assistant", text: j.text }); add("bot", j.text, "Cuve"); say(j.text); })
+      .catch(function () { add("bot", "Sorry, I can't answer right now. You can email hello@cuvane.com.", "Cuve"); mode(""); })
+      .then(function () { busy = false; if (stage && stage.dataset.cuve === "thinking") mode(""); });
   }
-  btn.addEventListener("click", function () {
-    var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    var tg = document.getElementById("cuve-toggle"); if (tg) { tg.hidden = !open; tg.textContent = "Hide chat"; panel.classList.remove("collapsed"); }
-    title.textContent = open ? "Close Cuve" : "Talk to Cuve";
-    if (open && !log.childElementCount) { add("bot", GREETING); speak(GREETING); history.push({ role: "assistant", text: GREETING }); }
-    if (!open) { if (window.speechSynthesis) speechSynthesis.cancel(); if (listening && rec) rec.abort(); btn.classList.remove("live"); mode(""); }
-    if (open && !SR) input.focus();
-  });
-  var toggle = document.getElementById("cuve-toggle");
-  if (toggle) toggle.addEventListener("click", function () {
-    var hide = !panel.classList.contains("collapsed");
-    panel.classList.toggle("collapsed", hide);
-    toggle.textContent = hide ? "Show chat" : "Hide chat";
-    toggle.setAttribute("aria-expanded", String(!hide));
-  });
-  if (stage) stage.addEventListener("click", function () {
-    if (panel.hidden) { btn.click(); return; }
-    if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); btn.classList.remove("live"); mode(""); return; }
-    if (listening && rec) rec.stop(); else if (SR) startListening(); else input.focus();
-  });
-  form.addEventListener("submit", function (e) { e.preventDefault(); var t = input.value; input.value = ""; ask(t); });
   function startListening() {
-    if (!SR || listening) return;
+    if (!SR || listening || who !== "cuve") return;
     rec = new SR(); rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
-    rec.onresult = function (e) { ask(e.results[0][0].transcript); };
+    rec.onresult = function (e) { askCuve(e.results[0][0].transcript); };
     rec.onend = function () { listening = false; mic.classList.remove("on"); mic.textContent = "Speak"; if (stage && stage.dataset.cuve === "listening") mode(""); };
-    rec.onerror = function (e) { if (e.error === "not-allowed" || e.error === "service-not-allowed") { add("bot", "I can't hear you. Allow the microphone for this site, or type below."); } };
-    listening = true; mic.classList.add("on"); mic.textContent = "Listening\u2026"; mode("listening");
+    rec.onerror = function (e) { if (e.error === "not-allowed" || e.error === "service-not-allowed") add("bot", "I can't hear you. Allow the microphone for this site, or type below.", "Cuve"); };
+    listening = true; mic.classList.add("on"); mic.textContent = "Listening…"; mode("listening");
     if (window.speechSynthesis) speechSynthesis.cancel();
     try { rec.start(); } catch (e) { listening = false; }
   }
+
+  // ---------- Britney (premium) ----------
+  function startBritney() {
+    who = "britney"; title.textContent = "Close chat"; sub.textContent = "Britney, AI receptionist"; mode("connecting");
+    mic.hidden = true;
+    import("https://cdn.jsdelivr.net/npm/@vapi-ai/web@2/+esm").then(function (M) {
+      var Vapi = (M.default && M.default.default) || M.default || M.Vapi;
+      vapi = new Vapi(VAPI_KEY);
+      vapi.on("call-start", function () { mode("listening"); timer = setTimeout(handoff, PREMIUM_SECONDS * 1000); });
+      vapi.on("speech-start", function () { mode("speaking"); });
+      vapi.on("speech-end", function () { mode("listening"); });
+      vapi.on("volume-level", function (v) { if (v > 0.15) beat(); });
+      vapi.on("message", function (m) {
+        if (m && m.type === "transcript" && m.transcriptType === "final" && m.transcript) {
+          var mine = m.role === "user";
+          add(mine ? "you" : "bot", m.transcript, mine ? null : "Britney");
+          history.push({ role: mine ? "user" : "assistant", text: m.transcript });
+        }
+      });
+      vapi.on("call-end", function () { clearTimeout(timer); vapi = null; if (!panel.hidden) { mic.hidden = !SR; startCuve(handingOff ? CUVE_HELLO : CUVE_SOLO); } handingOff = false; });
+      vapi.on("error", function () { if (who === "britney" && !handingOff) fallback(); });
+      return vapi.start(VAPI_ASSISTANT).then(function (call) { if (!call) fallback(); });
+    }).catch(fallback);
+  }
+  function fallback() {
+    if (who !== "britney") return;
+    clearTimeout(timer); try { vapi && vapi.stop(); } catch (e) {} vapi = null;
+    mic.hidden = !SR; startCuve(CUVE_SOLO);
+  }
+  function handoff() {
+    if (!vapi) return; handingOff = true;
+    add("bot", HANDOFF, "Britney");
+    try { vapi.say(HANDOFF, true); } catch (e) { try { vapi.stop(); } catch (e2) {} }
+  }
+  function endAll() {
+    clearTimeout(timer); handingOff = false;
+    if (vapi) { try { vapi.stop(); } catch (e) {} vapi = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (listening && rec) rec.abort();
+    who = "none"; btn.classList.remove("live"); mode("");
+  }
+
+  // ---------- controls ----------
+  btn.addEventListener("click", function () {
+    var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (toggle) { toggle.hidden = !open; toggle.textContent = "Hide chat"; panel.classList.remove("collapsed"); }
+    if (open) { if (!log.childElementCount) startBritney(); else if (who === "none") startCuve(CUVE_HELLO); }
+    else { endAll(); title.textContent = "Talk to Cuve"; }
+  });
+  if (toggle) toggle.addEventListener("click", function () {
+    var hide = !panel.classList.contains("collapsed");
+    panel.classList.toggle("collapsed", hide); toggle.textContent = hide ? "Show chat" : "Hide chat"; toggle.setAttribute("aria-expanded", String(!hide));
+  });
+  if (stage) stage.addEventListener("click", function () {
+    if (panel.hidden) { btn.click(); return; }
+    if (who === "britney") return;
+    if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); btn.classList.remove("live"); mode(""); return; }
+    if (listening && rec) rec.stop(); else if (SR) startListening(); else input.focus();
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); var t = input.value.trim(); input.value = ""; if (!t) return;
+    if (who === "britney" && vapi) { vapi.send({ type: "add-message", message: { role: "user", content: t } }); return; }
+    askCuve(t);
+  });
   mic.addEventListener("click", function () { if (listening && rec) rec.stop(); else startListening(); });
 })();
 </script>
