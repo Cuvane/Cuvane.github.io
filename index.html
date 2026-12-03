@@ -153,6 +153,18 @@
     justify-content: center;
     padding: 3rem 0 4.5rem;
   }
+  button.machine-stage { width: 100%; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.machine-stage:focus-visible { outline: 3px solid #a5b4fc; outline-offset: -1rem; border-radius: 2rem; }
+  button.machine-stage:hover .machine { filter: drop-shadow(0 0 2.2rem rgba(165, 180, 252, 0.75)); }
+  .machine-stage .machine { transition: transform .12s ease-out, filter .3s; }
+  .cuve-hint { margin-top: -2.6rem; color: #a5b4fc; font-size: .88rem; letter-spacing: .02em; }
+  .machine-stage[data-cuve="listening"] .halo { border-color: rgba(129, 140, 248, .9); animation-duration: 1.4s; }
+  .machine-stage[data-cuve="thinking"] .machine { animation: cuve-think 1.2s ease-in-out infinite; }
+  .machine-stage[data-cuve="speaking"] .halo { border-color: rgba(224, 231, 255, .85); animation-duration: .9s; }
+  .machine-stage[data-cuve="speaking"] .machine { filter: drop-shadow(0 0 2.6rem rgba(165, 180, 252, .95)); }
+  .machine-stage.beat .machine { transform: scale(1.07); }
+  @keyframes cuve-think { 50% { transform: rotate(6deg) scale(1.03); } }
+  @media (prefers-reduced-motion: reduce) { .machine-stage[data-cuve] .halo, .machine-stage[data-cuve] .machine { animation: none; } .machine-stage.beat .machine { transform: none; } }
   .machine-stage .halo {
     position: absolute;
     border-radius: 50%;
@@ -393,14 +405,15 @@
     <div class="kicker">The Cuvane Machine &middot; koo-VANE</div>
     <h1>Under pressure, <em>we make diamonds.</em></h1>
     <p>Cuvane is a parent company that creates AI-native businesses. One vessel, many facets. Coal goes in — brilliance comes out.</p>
-    <div class="machine-stage">
+    <button type="button" class="machine-stage" id="cuve-stage" aria-label="Talk to Cuve, Cuvane's AI guide" aria-controls="cuve-panel">
       <span class="halo h1"></span>
       <span class="halo h2"></span>
       <span class="halo h3"></span>
-      <svg class="coal"><use href="#ic-coal"/></svg>
-      <svg class="machine"><use href="#ic-machine"/></svg>
-      <svg class="diamond-out"><use href="#ic-diamond"/></svg>
-    </div>
+      <svg class="coal" aria-hidden="true"><use href="#ic-coal"/></svg>
+      <svg class="machine" aria-hidden="true"><use href="#ic-machine"/></svg>
+      <svg class="diamond-out" aria-hidden="true"><use href="#ic-diamond"/></svg>
+    </button>
+    <p class="cuve-hint" id="cuve-hint">Tap the machine to talk to Cuve, our AI guide</p>
   </div>
 
   <section id="ventures">
@@ -501,6 +514,8 @@
   var btn = document.getElementById("cuve-btn"), panel = document.getElementById("cuve-panel"), log = document.getElementById("cuve-log");
   var form = document.getElementById("cuve-form"), input = document.getElementById("cuve-input"), mic = document.getElementById("cuve-mic");
   var title = document.getElementById("cuve-title"), sub = document.getElementById("cuve-sub");
+  var stage = document.getElementById("cuve-stage"), hint = document.getElementById("cuve-hint");
+  function mode(m) { if (stage) { if (m) stage.dataset.cuve = m; else delete stage.dataset.cuve; } if (hint) hint.textContent = m === "listening" ? "Listening\u2026 go ahead" : m === "thinking" ? "Thinking\u2026" : m === "speaking" ? "Cuve is talking (tap to stop)" : (panel.hidden ? "Tap the machine to talk to Cuve, our AI guide" : "Tap the machine to talk"); }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false, busy = false, history = [], voice = null;
   if (!SR) mic.hidden = true;
   function pickVoice() {
@@ -516,33 +531,38 @@
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text.replace(/Cuve\b/g, "Koov")); if (voice) u.voice = voice; u.rate = 1.02;
-    u.onstart = function () { btn.classList.add("live"); }; u.onend = function () { btn.classList.remove("live"); if (!panel.hidden && SR) startListening(); };
+    u.onstart = function () { btn.classList.add("live"); mode("speaking"); }; u.onboundary = function () { if (!stage) return; stage.classList.add("beat"); setTimeout(function () { stage.classList.remove("beat"); }, 110); }; u.onend = function () { btn.classList.remove("live"); mode(""); if (!panel.hidden && SR) startListening(); };
     speechSynthesis.speak(u);
   }
   function ask(text) {
     text = (text || "").trim(); if (!text || busy) return;
-    add("you", text); history.push({ role: "user", text: text }); busy = true; sub.textContent = "Thinking\u2026";
+    add("you", text); history.push({ role: "user", text: text }); busy = true; sub.textContent = "Thinking\u2026"; mode("thinking");
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { history.push({ role: "assistant", text: j.text }); add("bot", j.text); speak(j.text); })
       .catch(function () { add("bot", "Sorry, I can't answer right now. You can email hello@cuvane.com."); })
-      .then(function () { busy = false; sub.textContent = "Cuvane's AI guide"; });
+      .then(function () { busy = false; sub.textContent = "Cuvane's AI guide"; if (stage && stage.dataset.cuve === "thinking") mode(""); });
   }
   btn.addEventListener("click", function () {
     var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
     title.textContent = open ? "Close Cuve" : "Talk to Cuve";
     if (open && !log.childElementCount) { add("bot", GREETING); speak(GREETING); history.push({ role: "assistant", text: GREETING }); }
-    if (!open && window.speechSynthesis) speechSynthesis.cancel();
+    if (!open) { if (window.speechSynthesis) speechSynthesis.cancel(); if (listening && rec) rec.abort(); btn.classList.remove("live"); mode(""); }
     if (open && !SR) input.focus();
+  });
+  if (stage) stage.addEventListener("click", function () {
+    if (panel.hidden) { btn.click(); return; }
+    if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); btn.classList.remove("live"); mode(""); return; }
+    if (listening && rec) rec.stop(); else if (SR) startListening(); else input.focus();
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); var t = input.value; input.value = ""; ask(t); });
   function startListening() {
     if (!SR || listening) return;
     rec = new SR(); rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = function (e) { ask(e.results[0][0].transcript); };
-    rec.onend = function () { listening = false; mic.classList.remove("on"); mic.textContent = "Speak"; };
+    rec.onend = function () { listening = false; mic.classList.remove("on"); mic.textContent = "Speak"; if (stage && stage.dataset.cuve === "listening") mode(""); };
     rec.onerror = function (e) { if (e.error === "not-allowed" || e.error === "service-not-allowed") { add("bot", "I can't hear you. Allow the microphone for this site, or type below."); } };
-    listening = true; mic.classList.add("on"); mic.textContent = "Listening\u2026";
+    listening = true; mic.classList.add("on"); mic.textContent = "Listening\u2026"; mode("listening");
     if (window.speechSynthesis) speechSynthesis.cancel();
     try { rec.start(); } catch (e) { listening = false; }
   }
