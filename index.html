@@ -422,6 +422,7 @@
         <input id="cuve-input" autocomplete="off" placeholder="Or type a question" aria-label="Type a question">
         <button type="submit">Send</button>
       </form>
+      <p class="cuve-note">Chats are saved to help us improve Cuvane. Please don't share private info.</p>
     </div>
   </div>
 
@@ -501,6 +502,7 @@
   .cuve-toggle:hover { border-color: #818cf8; }
   .cuve-toggle[hidden] { display: none; }
   .cuve-panel.collapsed { display: none; }
+  .cuve-note { margin: 0; padding: 0 .9rem .6rem; font-size: .72rem; color: #99a1b8; }
   .cuve-log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; font-size: .92rem; }
   .cuve-log p { margin: 0; padding: .55rem .8rem; border-radius: .8rem; max-width: 85%; line-height: 1.45; }
   .cuve-log b { color: #a5b4fc; font-weight: 600; }
@@ -530,6 +532,16 @@
   var stage = document.getElementById("cuve-stage"), hint = document.getElementById("cuve-hint"), toggle = document.getElementById("cuve-toggle");
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false, busy = false, history = [], voice = null;
   var who = "none", vapi = null, timer = null, handingOff = false;
+  var LOG = "https://cuvane-cuve-api.netlify.app/.netlify/functions/log";
+  var session = (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10)), lines = [], callId = null, saveT = null;
+  var device = (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Phone" : "Computer") + ", " + (/Edg\//.test(navigator.userAgent) ? "Edge" : /Chrome\//.test(navigator.userAgent) ? "Chrome" : /Safari\//.test(navigator.userAgent) ? "Safari" : /Firefox\//.test(navigator.userAgent) ? "Firefox" : "Other");
+  function payload() { return JSON.stringify({ session: session, lines: lines, call: callId, device: device }); }
+  function save(now) {
+    clearTimeout(saveT); if (!lines.length) return;
+    if (now) { try { navigator.sendBeacon(LOG, new Blob([payload()], { type: "text/plain" })); } catch (e) {} return; }
+    saveT = setTimeout(function () { fetch(LOG, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload(), keepalive: true }).catch(function () {}); }, 3000);
+  }
+  window.addEventListener("pagehide", function () { save(true); });
   if (!SR) mic.hidden = true;
 
   function mode(m) {
@@ -544,6 +556,7 @@
     var p = document.createElement("p"); p.className = cls;
     if (name) { var b = document.createElement("b"); b.textContent = name + ": "; p.appendChild(b); }
     p.appendChild(document.createTextNode(text)); log.appendChild(p); log.scrollTop = log.scrollHeight;
+    lines.push({ who: cls === "you" ? "Visitor" : (name || "Cuve"), text: text, at: new Date().toISOString() }); save();
   }
   function pickVoice() {
     var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -607,9 +620,9 @@
           history.push({ role: mine ? "user" : "assistant", text: m.transcript });
         }
       });
-      vapi.on("call-end", function () { clearTimeout(timer); vapi = null; if (!panel.hidden) { mic.hidden = !SR; startCuve(handingOff ? CUVE_HELLO : CUVE_SOLO); } handingOff = false; });
+      vapi.on("call-end", function () { clearTimeout(timer); vapi = null; if (!panel.hidden) { mic.hidden = !SR; startCuve(history.length ? CUVE_HELLO : CUVE_SOLO); } handingOff = false; });
       vapi.on("error", function () { if (who === "britney" && !handingOff) fallback(); });
-      return vapi.start(VAPI_ASSISTANT).then(function (call) { if (!call) fallback(); });
+      return vapi.start(VAPI_ASSISTANT).then(function (call) { if (!call) fallback(); else callId = call.id || null; });
     }).catch(fallback);
   }
   function fallback() {
@@ -627,7 +640,7 @@
     if (vapi) { try { vapi.stop(); } catch (e) {} vapi = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (listening && rec) rec.abort();
-    who = "none"; btn.classList.remove("live"); mode("");
+    who = "none"; btn.classList.remove("live"); mode(""); save(true);
   }
 
   // ---------- controls ----------
