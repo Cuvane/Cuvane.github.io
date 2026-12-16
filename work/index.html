@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proof of Work — Mike Flanagan · Cuvane</title>
+<meta name="description" content="Engineering and AI systems work by Mike Flanagan: DealFirePro, AI voice-agent integrations, cross-platform mobile apps, API projects, and enterprise support and automation.">
+<link rel="canonical" href="https://cuvane.com/work/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Cuvane">
+<meta property="og:title" content="Proof of Work — Mike Flanagan">
+<meta property="og:description" content="Software, integrations, troubleshooting, and AI systems that solve real operational problems.">
+<meta property="og:url" content="https://cuvane.com/work/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Proof of Work — Mike Flanagan">
+<meta name="twitter:description" content="Software, integrations, troubleshooting, and AI systems that solve real operational problems.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,6 90,50 50,94 10,50' fill='none' stroke='%23e0e7ff' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #07080d;
+    --panel: #0d1019;
+    --card: #11141d;
+    --line: #1d2333;
+    --line-2: #2a3247;
+    --ink: #eef1f8;
+    --muted: #99a1b8;
+    --violet: #8b5cf6;
+    --indigo: #a5b4fc;
+    --ember: #f59e0b;
+    --green: #34d399;
+    --max: 68rem;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(40rem 30rem at -10% -10%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(36rem 28rem at 110% 0%, rgba(165,180,252,0.10), transparent 60%);
+  }
+  a { color: var(--indigo); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p a, li a:not(.btn) { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-color: rgba(165,180,252,0.5); }
+  .index li a { text-decoration: none; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: 0.25rem; }
+
+  .skip { position: absolute; left: -999px; top: 0; z-index: 100; background: var(--panel); color: var(--ink); border: 1px solid var(--indigo); border-radius: 0.4rem; padding: 0.6rem 1rem; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  header.site { max-width: var(--max); margin: 0 auto; padding: 1.5rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: 0.14em; color: var(--ink); }
+  .brand svg { width: 1.5rem; height: 1.5rem; flex: none; }
+  .brand:hover { text-decoration: none; }
+  header.site nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.92rem; flex-wrap: wrap; justify-content: center; }
+  header.site nav a { color: var(--muted); }
+  header.site nav a:hover, header.site nav a[aria-current="page"] { color: var(--ink); text-decoration: none; }
+
+  main { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+
+  /* Hero */
+  .hero { padding: 3rem 0 2.4rem; border-bottom: 1px solid var(--line); }
+  .kicker { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.74rem; color: var(--ember); margin-bottom: 1rem; }
+  .hero h1 { font-size: clamp(2.1rem, 5.4vw, 3.4rem); line-height: 1.1; letter-spacing: -0.025em; max-width: 46rem; margin-bottom: 1.2rem; }
+  .hero h1 em { font-style: normal; color: var(--indigo); }
+  .hero .lead { color: var(--muted); font-size: 1.08rem; max-width: 42rem; }
+  .hero .lead strong { color: var(--ink); font-weight: 600; }
+  .caps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.6rem 0 1.8rem; list-style: none; }
+  .caps li { font-size: 0.82rem; color: var(--ink); border: 1px solid var(--line-2); background: rgba(17,20,29,0.7); border-radius: 999px; padding: 0.3rem 0.8rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: 999px; padding: 0.6rem 1.2rem; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line-2); color: var(--ink); transition: border-color 0.15s, transform 0.15s; }
+  .btn:hover { border-color: var(--indigo); text-decoration: none; transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(90deg, rgba(139,92,246,0.22), rgba(165,180,252,0.18)); border-color: var(--indigo); }
+  @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+
+  /* Evidence key */
+  .key { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.8rem; font-size: 0.84rem; color: var(--muted); align-items: center; }
+  .ev { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 0.12rem 0.55rem; border: 1px solid; white-space: nowrap; vertical-align: middle; }
+  .ev::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: currentColor; }
+  .ev.src { color: var(--green); border-color: rgba(52,211,153,0.35); }
+  .ev.self { color: var(--ember); border-color: rgba(245,158,11,0.35); }
+  .ev.ai { color: var(--indigo); border-color: rgba(165,180,252,0.35); }
+  .ev.own { color: #f0abfc; border-color: rgba(240,171,252,0.35); }
+
+  /* Index */
+  .index { padding: 2.2rem 0 0.6rem; }
+  .index ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.7rem; counter-reset: p; }
+  .index li a { display: block; height: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 0.75rem; padding: 0.9rem 1rem; color: var(--ink); transition: border-color 0.15s; }
+  .index li a:hover { border-color: var(--violet); text-decoration: none; }
+  .index .n { font-family: var(--mono); font-size: 0.72rem; color: var(--ember); }
+  .index strong { display: block; font-size: 0.98rem; margin: 0.15rem 0; }
+  .index span.d { color: var(--muted); font-size: 0.82rem; line-height: 1.45; display: block; }
+
+  /* Projects */
+  .project { padding: 3.6rem 0 1rem; scroll-margin-top: 1rem; }
+  .project + .project { border-top: 1px solid var(--line); }
+  .p-head { display: grid; gap: 0.5rem; margin-bottom: 1.6rem; }
+  .p-num { font-family: var(--mono); font-size: 0.74rem; color: var(--ember); letter-spacing: 0.16em; text-transform: uppercase; }
+  .project h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.15; }
+  .p-sub { color: var(--indigo); font-size: 0.95rem; }
+  .p-intro { color: var(--muted); max-width: 46rem; font-size: 1.02rem; }
+  .p-intro strong { color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+  .links .btn { font-size: 0.85rem; padding: 0.45rem 0.95rem; }
+  .btn.disabled { color: var(--muted); border-style: dashed; cursor: default; }
+  .btn.disabled:hover { border-color: var(--line-2); transform: none; }
+
+  .flagship { position: relative; border: 1px solid var(--line-2); border-radius: 1.2rem; padding: 2rem 1.6rem 1.6rem; margin-top: 3rem; background: linear-gradient(180deg, rgba(139,92,246,0.08), rgba(13,16,25,0.6) 40%); }
+  .flagship .badge { position: absolute; top: -0.75rem; left: 1.4rem; background: var(--ember); color: #1a1205; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.2rem 0.7rem; border-radius: 999px; }
+  .flagship.project { padding-top: 2rem; }
+
+  /* Screens */
+  .shots { display: grid; grid-template-columns: 2fr 1fr; gap: 0.8rem; margin: 1.6rem 0 0.6rem; }
+  .shots .stack { display: grid; gap: 0.8rem; }
+  figure.shot { border: 1px solid var(--line-2); border-radius: 0.75rem; overflow: hidden; background: #0b0d14; }
+  figure.shot .chrome { display: flex; gap: 0.35rem; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+  figure.shot .chrome i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--line-2); }
+  figure.shot img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: 0.8rem; margin-bottom: 1.4rem; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.7rem; margin: 1.4rem 0 0.4rem; }
+  .stats { list-style: none; }
+  .gap-top { margin-top: 1.6rem; }
+  .gap-bottom { margin-bottom: 0.6rem; }
+  ul.plain { padding-left: 1.1rem; display: grid; gap: 0.4rem; }
+  .stat { border: 1px solid var(--line); background: var(--card); border-radius: 0.75rem; padding: 0.9rem 1rem; }
+  .stat b { display: block; font-size: 1.55rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.8rem; line-height: 1.35; display: block; }
+  .stamp { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 1.6rem; }
+
+  /* Q&A grid */
+  .qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 0.8rem; margin: 1.4rem 0; }
+  .qa .card { background: var(--card); border: 1px solid var(--line); border-radius: 0.85rem; padding: 1.15rem 1.25rem; }
+  .qa h3, .h3 { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--indigo); margin-bottom: 0.5rem; font-weight: 600; }
+  .qa p, .qa li { color: var(--muted); font-size: 0.93rem; }
+  .qa p strong, .qa li strong { color: var(--ink); font-weight: 600; }
+  .qa ul { padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+  .qa .wide { grid-column: 1 / -1; }
+  .qa.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 44rem) { .qa.two { grid-template-columns: 1fr; } }
+
+  .qa ul.chips { display: flex; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; padding: 0 !important; }
+  .chips li { font-family: var(--mono); font-size: 0.74rem; color: var(--ink); border: 1px solid var(--line-2); border-radius: 0.35rem; padding: 0.12rem 0.5rem; }
+
+  /* Diagrams */
+  .diagram { border: 1px solid var(--line); border-radius: 0.9rem; background: var(--panel); padding: 1.3rem; margin: 1.4rem 0; }
+  .diagram > .h3 { margin-bottom: 1rem; }
+  .arch { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem; }
+  .tier { display: grid; gap: 0.45rem; }
+  .node { border: 1px solid var(--line-2); border-radius: 0.6rem; padding: 0.65rem 0.8rem; background: var(--card); }
+  .node .t { font-weight: 600; font-size: 0.92rem; }
+  .node .s { color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+  .node.hl { border-color: rgba(139,92,246,0.6); box-shadow: inset 0 0 0 1px rgba(139,92,246,0.2); }
+  .down { text-align: center; color: var(--ember); font-size: 0.95rem; line-height: 1; }
+  .side { display: grid; gap: 0.45rem; align-content: start; }
+  .side .lbl { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.45rem; }
+  .flow .node { flex: 1 1 9rem; }
+  .flow .arr { align-self: center; color: var(--ember); flex: none; }
+
+  /* Stories */
+  details.story { border: 1px solid var(--line); border-radius: 0.85rem; background: var(--card); margin: 0.7rem 0; }
+  details.story summary { cursor: pointer; list-style: none; padding: 1rem 1.2rem; display: flex; gap: 0.8rem; align-items: baseline; justify-content: space-between; }
+  details.story summary::-webkit-details-marker { display: none; }
+  details.story summary .st { font-weight: 600; }
+  details.story summary .st small { display: block; color: var(--muted); font-weight: 400; font-size: 0.85rem; margin-top: 0.15rem; }
+  details.story summary::after { content: "+"; font-family: var(--mono); color: var(--indigo); font-size: 1.1rem; flex: none; }
+  details.story[open] summary::after { content: "–"; }
+  details.story .body { padding: 0 1.2rem 1.1rem; color: var(--muted); font-size: 0.93rem; display: grid; gap: 0.6rem; }
+  details.story .body strong { color: var(--ink); }
+  details.story .body dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.35rem 1rem; }
+  details.story .body dt { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--indigo); padding-top: 0.15rem; }
+
+  /* Status lists */
+  .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.8rem; margin: 1.2rem 0; }
+  .status .card { border: 1px solid var(--line); border-radius: 0.85rem; padding: 1.1rem 1.2rem; background: var(--card); }
+  .status ul { list-style: none; display: grid; gap: 0.35rem; }
+  .status li { color: var(--muted); font-size: 0.9rem; padding-left: 1.1rem; position: relative; }
+  .status li::before { content: ""; position: absolute; left: 0; top: 0.6rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; }
+  .status .done li::before { background: var(--green); }
+  .status .next li::before { background: transparent; border: 1px solid var(--ember); }
+  .status li strong { color: var(--ink); font-weight: 600; }
+
+  /* Attribution table */
+  .attr { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  .attr caption { text-align: left; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--indigo); padding-bottom: 0.6rem; }
+  .attr th, .attr td { text-align: left; vertical-align: top; padding: 0.65rem 0.75rem; border-top: 1px solid var(--line); }
+  .attr th { font-weight: 600; color: var(--ink); width: 34%; }
+  .attr td { color: var(--muted); }
+  .attr td:first-of-type { white-space: nowrap; }
+
+  .note { border-left: 2px solid var(--ember); padding: 0.4rem 0 0.4rem 0.9rem; color: var(--muted); font-size: 0.9rem; margin: 1rem 0; }
+  .note strong { color: var(--ink); }
+
+  /* Method */
+  .method { padding: 3.6rem 0 1rem; border-top: 1px solid var(--line); }
+  .method h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+  .method .p-intro { margin-bottom: 1.4rem; }
+  .principles { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.8rem; counter-reset: m; }
+  .principles li { border: 1px solid var(--line); border-radius: 0.85rem; padding: 1rem 1.15rem; background: var(--card); counter-increment: m; }
+  .principles li::before { content: "0" counter(m); font-family: var(--mono); font-size: 0.72rem; color: var(--ember); display: block; margin-bottom: 0.3rem; }
+  .principles strong { display: block; margin-bottom: 0.2rem; }
+  .principles span { color: var(--muted); font-size: 0.9rem; }
+
+  .contact { text-align: center; padding: 3.4rem 0 2.4rem; border-top: 1px solid var(--line); margin-top: 2.6rem; }
+  .contact h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+  .contact p { color: var(--muted); max-width: 34rem; margin: 0 auto 1.3rem; }
+  .contact .hero-actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); }
+  footer .inner { max-width: var(--max); margin: 0 auto; padding: 2rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 52rem) {
+    .arch { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: 1fr; }
+    .shots .stack { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 40rem) {
+    header.site { flex-direction: column; gap: 0.8rem; }
+    header.site nav { gap: 0.9rem; }
+    .flagship { padding: 1.8rem 1rem 1.2rem; border-radius: 0.9rem; }
+    .shots .stack { grid-template-columns: 1fr; }
+    details.story .body dl { grid-template-columns: 1fr; }
+    details.story .body dt { padding-top: 0.4rem; }
+    .flow { flex-direction: column; }
+    .flow .arr { transform: rotate(90deg); }
+    .flow .node { flex: none; }
+    .attr caption { display: block; width: 100%; }
+    .attr, .attr tbody, .attr tr, .attr th, .attr td { display: block; width: 100%; }
+    .attr tr { border-top: 1px solid var(--line); padding: 0.5rem 0; }
+    .attr th, .attr td { border: 0; padding: 0.2rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 90,50 50,94 10,50" fill="none" stroke="#e0e7ff" stroke-width="6"/></svg>
+    CUVANE
+  </a>
+  <nav aria-label="Main">
+    <a href="../#ventures">Ventures</a>
+    <a href="../services/">Services</a>
+    <a href="./" aria-current="page">Work</a>
+    <a href="../#contact">Contact</a>
+    <a href="../company.html">Company</a>
+  </nav>
+</header>
+
+<main id="content">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="kicker">Proof of work · Mike Flanagan</p>
+    <h1 id="hero-title">I don't just experiment with AI. I use it to <em>solve real technical and operational problems.</em></h1>
+    <p class="lead">I've been writing software for 16 years, from Java in a classroom to C# mobile apps to a production SaaS platform. I also bring an enterprise support background: identity, endpoints, SaaS troubleshooting and escalation. Today I <strong>design the systems, set the architecture and direct AI coding agents</strong> to build them. Then I test, debug and harden what they produce.</p>
+    <ul class="caps">
+      <li>Software engineering</li>
+      <li>APIs &amp; webhooks</li>
+      <li>Auth &amp; databases</li>
+      <li>AI voice agents</li>
+      <li>Workflow automation</li>
+      <li>Directing AI coding agents</li>
+      <li>Enterprise troubleshooting</li>
+    </ul>
+    <div class="hero-actions">
+      <a class="btn primary" href="#dealfirepro">See the flagship project ↓</a>
+      <a class="btn" href="https://github.com/MikePFlanagan" rel="noopener">GitHub profile ↗</a>
+      <a class="btn" href="mailto:mike.flanagan@cuvane.com">mike.flanagan@cuvane.com</a>
+    </div>
+    <div class="key">
+      <span>How to read this page:</span>
+      <span><span class="ev src">Source-verified</span> checked against the code</span>
+      <span><span class="ev self">Self-reported</span> my account; code not public</span>
+      <span><span class="ev own">Written by me</span> / <span class="ev ai">AI-assisted</span> who wrote the code</span>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Projects">
+    <ol>
+      <li><a href="#dealfirepro"><span class="n">01 · Flagship</span><strong>DealFirePro</strong><span class="d">Real estate operations platform, built by directing AI agents</span></a></li>
+      <li><a href="#voice"><span class="n">02</span><strong>AI Voice Agent Integrations</strong><span class="d">Vapi receptionist, call logging, Google Workspace workaround</span></a></li>
+      <li><a href="#musicacademy"><span class="n">03</span><strong>MusicAcademy</strong><span class="d">Cross-platform C# / Xamarin app with a cloud backend</span></a></li>
+      <li><a href="#crypto"><span class="n">04</span><strong>Crypto Price Checker</strong><span class="d">Go client against public market-data APIs</span></a></li>
+      <li><a href="#enterprise"><span class="n">05</span><strong>Enterprise Support &amp; Automation</strong><span class="d">Identity, endpoints, Jira dashboards adopted by a team</span></a></li>
+    </ol>
+  </nav>
+
+  <!-- 01 DealFirePro -->
+  <section class="project flagship" id="dealfirepro" aria-labelledby="dfp-title">
+    <span class="badge">Flagship</span>
+    <div class="p-head">
+      <p class="p-num">01 · AI-assisted engineering <span class="ev ai">AI-assisted</span> <span class="ev src">Source-verified</span></p>
+      <h2 id="dfp-title">DealFirePro</h2>
+      <p class="p-sub">A real estate operations platform for wholesalers, bird-doggers, flippers and creative-finance investors</p>
+      <p class="p-intro">Real estate investors juggle leads, sellers, properties, offers, cash buyers and field scouts across spreadsheets and texts, and deals fall through the cracks. DealFirePro puts that whole lifecycle into one workspace-scoped system. <strong>I defined the product, the data model and the architecture, and directed AI coding agents through the implementation.</strong> I made the technical calls, reviewed the output and did the troubleshooting. The AI didn't build a product on its own. I used it as an engineering team.</p>
+      <div class="links">
+        <a class="btn primary" href="https://dealfirepro.com" rel="noopener">Live site · dealfirepro.com ↗</a>
+        <span class="btn disabled" title="The repository is private">Source: private repo (MikePFlanagan/DealFirePro). Walkthrough on request</span>
+      </div>
+    </div>
+
+    <ul class="stats">
+      <li class="stat"><b>139</b><span>commits since July 2026</span></li>
+      <li class="stat"><b>~100k</b><span>lines of TypeScript</span></li>
+      <li class="stat"><b>108</b><span>Prisma data models · 48 migrations</span></li>
+      <li class="stat"><b>50</b><span>NestJS API modules</span></li>
+      <li class="stat"><b>107</b><span>API test files (unit + HTTP + integration)</span></li>
+    </ul>
+    <p class="stamp">Counted from the repository on 16 Dec 2026. These describe the codebase, not usage or revenue.</p>
+
+    <div class="shots">
+      <figure class="shot">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="img/dealfirepro-dashboard.webp" width="1265" height="712" loading="lazy" alt="DealFirePro dashboard showing lead, contact, deal, task and campaign counts, deal value and open pipeline for the demo workspace">
+      </figure>
+      <div class="stack">
+        <figure class="shot">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="img/dealfirepro-leads.webp" width="1280" height="720" loading="lazy" alt="DealFirePro leads list with search, status filter, lead status badges, phone, property and assignment columns">
+        </figure>
+        <figure class="shot">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="img/dealfirepro-deals.webp" width="1280" height="720" loading="lazy" alt="DealFirePro deals list with stage, amount, probability and expected-close columns and filters">
+        </figure>
+      </div>
+    </div>
+    <p class="caption">Real product screens from a local build of the seeded demo workspace (Aug 2026). The names and numbers are sample data, not customers. The app has grown a lot since these were taken.</p>
+
+    <div class="diagram" role="group" aria-labelledby="arch-title">
+      <p class="h3" id="arch-title">Production architecture</p>
+      <div class="arch">
+        <div class="tier">
+          <div class="node"><div class="t">Clients</div><div class="s">Web app (Next.js 16 · React 19 · Tailwind) on Vercel &nbsp;·&nbsp; iPhone Birddog app (Expo, in development)</div></div>
+          <div class="down" aria-hidden="true">↓ HTTPS · bearer token</div>
+          <div class="node hl"><div class="t">API: NestJS 11 in Docker on Render</div><div class="s">Auth guard derives the workspace from the token · PlanGuard checks the plan in the DB on every paid route · rate limiting · security headers · background research worker</div></div>
+          <div class="down" aria-hidden="true">↓ Prisma</div>
+          <div class="node"><div class="t">PostgreSQL</div><div class="s">Multi-tenant schema; every query is scoped by workspace · migrations applied on deploy</div></div>
+        </div>
+        <div class="side">
+          <p class="lbl">Integrations</p>
+          <div class="node"><div class="t">Stripe</div><div class="s">Subscriptions; webhooks verified with HMAC + timestamp tolerance</div></div>
+          <div class="node"><div class="t">OAuth sign-in</div><div class="s">Google · Microsoft · Facebook</div></div>
+          <div class="node"><div class="t">Twilio · Resend</div><div class="s">Messaging and email; signed webhooks verified</div></div>
+          <div class="node"><div class="t">AI resource router</div><div class="s">Gemini · Groq · GitHub Models · NVIDIA NIM · OpenRouter, chosen by task capability, with retry/fallback. Paid inference is off by default</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status">
+      <div class="card done">
+        <p class="h3">Implemented (in the codebase today)</p>
+        <ul>
+          <li><strong>Core CRM:</strong> leads, contacts, properties, deals (kanban), dispositions, buyers, tasks, notes, campaigns, reports, global search</li>
+          <li><strong>Lead automation:</strong> CSV import with field mapping, duplicate detection, scoring, outreach rules and compliance checks</li>
+          <li><strong>Field finders:</strong> bird-dog invites and "proof of find" receipts (server time, GPS, photo fingerprints, locked fee)</li>
+          <li><strong>Deal intelligence:</strong> queued research jobs that gather public sources and run them through an AI pipeline with JSON repair and evidence-certainty rules</li>
+          <li><strong>Billing:</strong> three Stripe plans, enforced on the server, not just in the UI</li>
+          <li><strong>CI:</strong> migration validation, typecheck, tests, lint, build and Playwright smoke tests on every push</li>
+        </ul>
+      </div>
+      <div class="card next">
+        <p class="h3">Evolving / not finished</p>
+        <ul>
+          <li>iPhone Birddog companion app (Expo): built against the API, not released</li>
+          <li>Deeper specialty-asset underwriting (NOI, cap rates, unit and site mix)</li>
+          <li>Automated seller texting: designed and billed per message, but I chose manual sending until the business proves out</li>
+          <li>Moving session tokens from localStorage to httpOnly cookies</li>
+          <li>Early stage: live and accepting sign-ups, not yet at scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="card">
+        <h3>My contribution</h3>
+        <ul>
+          <li>Product vision, scope and plan tiers</li>
+          <li>Turned investor workflows (acquisition → disposition) into data models and module boundaries</li>
+          <li>Directed AI coding agents sprint by sprint (28 written sprint specs in the repo)</li>
+          <li>Reviewed architecture choices: monorepo, tenant isolation, server-side plan checks, a cost-capped AI router</li>
+          <li>Troubleshot production issues and ran the security review</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Technologies</h3>
+        <ul class="chips">
+          <li>TypeScript</li><li>Next.js 16</li><li>React 19</li><li>Tailwind 4</li><li>NestJS 11</li><li>Prisma</li><li>PostgreSQL</li><li>Docker</li><li>Vercel</li><li>Render</li><li>Stripe</li><li>OAuth 2.0</li><li>Twilio</li><li>Resend</li><li>Expo</li><li>Jest</li><li>Playwright</li><li>GitHub Actions</li><li>pnpm + Turborepo</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="h3 gap-top">Engineering stories from this project</p>
+
+    <details class="story">
+      <summary><span class="st">A tenant-isolation hole, found and closed<small>Security review · authentication · multi-tenancy</small></span></summary>
+      <div class="body">
+        <dl>
+          <dt>Problem</dt><dd>The token check accepted <em>any</em> token signed with the app's secret. Starting an OAuth sign-up issued a token with no workspace ID. Prisma treats an undefined filter as "no filter", so that token could list every workspace's leads. Guest-deal tokens also worked as full sessions.</dd>
+          <dt>Fix</dt><dd>A session now has to be a plain user token with a real user ID and workspace ID. Regression tests cover both the crypto layer and the HTTP layer. The same review added rate limiting, security headers and server-side plan enforcement, and patched vulnerable dependencies.</dd>
+          <dt>Lesson</dt><dd>"Undefined means no filter" is a dangerous default in an ORM. Authorization has to fail closed.</dd>
+          <dt>Evidence</dt><dd><span class="ev src">Source-verified</span> security audit doc (30 Nov 2026), <code>token-isolation.http.spec.ts</code>, <code>rate-limit.ts</code></dd>
+        </dl>
+      </div>
+    </details>
+
+    <details class="story">
+      <summary><span class="st">"The site is down." It wasn't, exactly.<small>Incident response · root-cause analysis</small></span></summary>
+      <div class="body">
+        <dl>
+          <dt>Symptom</dt><dd>Reports that DealFirePro wasn't loading, plus a red deployment check on GitHub.</dd>
+          <dt>Finding</dt><dd>The public pages returned HTTP 200, so curl said everything was fine. Signed-in users were crashing on React error #130: the dashboard got an activity type that had no matching icon, so it tried to render <code>undefined</code>. Separately, a second, misconfigured Vercel project was failing its builds and making it look like an outage.</dd>
+          <dt>Fix</dt><dd>Mapped the missing type with a safe fallback, added a client timeout so a hung API can't freeze the app on "Loading workspace…", and removed the duplicate Vercel project.</dd>
+          <dt>Evidence</dt><dd><span class="ev src">Source-verified</span> outage recovery postmortem in the repo (Aug 2026)</dd>
+        </dl>
+      </div>
+    </details>
+  </section>
+
+  <!-- 02 Voice -->
+  <section class="project" id="voice" aria-labelledby="voice-title">
+    <div class="p-head">
+      <p class="p-num">02 · Applied AI · voice automation · business workflows</p>
+      <h2 id="voice-title">AI Voice Agent Integrations</h2>
+      <p class="p-intro">A small business can't answer every call, and missed calls are lost work. I set up an AI receptionist that answers, qualifies the caller, pulls out structured details and puts every call in front of a human for follow-up. Some of this I built myself, and some I directed Claude to build. The table below says which is which.</p>
+    </div>
+
+    <div class="diagram" role="group" aria-labelledby="voice-flow">
+      <p class="h3" id="voice-flow">Call flow: Cuvane receptionist line</p>
+      <div class="flow">
+        <div class="node"><div class="t">Caller</div><div class="s">Dials the business number</div></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node hl"><div class="t">Vapi voice agent</div><div class="s">GPT-4.1 + Deepgram speech-to-text + voice · guardrails · call-length cap</div></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><div class="t">Structured data</div><div class="s">Name, callback, service, caller type, plus job details (e.g. load size, stairs, preferred day)</div></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><div class="t">Call logger</div><div class="s">Scheduled job on an always-on Mac polls the Vapi API</div></div>
+        <span class="arr" aria-hidden="true">→</span>
+        <div class="node"><div class="t">Airtable + email</div><div class="s">A row for every call and a summary through the Zoho Mail API</div></div>
+      </div>
+    </div>
+
+    <table class="attr">
+      <caption>Who did what</caption>
+      <tbody>
+        <tr><th scope="row">Multi-service receptionist agent</th><td><span class="ev own">Written by me</span></td><td>I programmed the agent's behavior. One phone line handles several job types (website clients, new-business referrals, junk-removal leads) and tags each call by service so it goes to the right pipeline. It collects caller details, refuses to take card, bank or ID details by phone, handles vendors differently from customers, and sends emergencies to 911.</td></tr>
+        <tr><th scope="row">Call logging &amp; routing pipeline</th><td><span class="ev ai">AI-assisted</span></td><td>Built with Claude under my direction: polls Vapi for finished calls, filters out test assistants and junk-removal calls, writes Airtable rows, emails summaries, runs under launchd. <span class="ev src">Source-verified</span></td></tr>
+        <tr><th scope="row">Google Workspace integration</th><td><span class="ev ai">AI-assisted</span></td><td>A separate integration I guided Claude through implementing and troubleshooting. Details below. <span class="ev self">Self-reported</span></td></tr>
+      </tbody>
+    </table>
+
+    <details class="story" open>
+      <summary><span class="st">When sending email straight from the webhook kept failing<small>Integration troubleshooting · redesign</small></span></summary>
+      <div class="body">
+        <dl>
+          <dt>Goal</dt><dd>After each call, send the details to a person automatically.</dd>
+          <dt>Problem</dt><dd>Sending the email directly from the webhook flow kept hitting webhook and API errors, so information could be lost between the call ending and the email going out.</dd>
+          <dt>Decision</dt><dd>I changed the design instead of patching it again. Step one captures each call into <strong>Google Sheets</strong> as the durable record. Step two sends the email from an <strong>authenticated email account</strong>. Separating capture from delivery means a failed send no longer means lost data.</dd>
+          <dt>My role</dt><dd>I diagnosed where it broke, chose the new approach and directed Claude to implement it. Claude wrote the code.</dd>
+        </dl>
+      </div>
+    </details>
+
+    <details class="story">
+      <summary><span class="st">Small production lessons<small>Debugging across service boundaries</small></span></summary>
+      <div class="body">
+        <ul class="plain">
+          <li><strong>Blocked by a header.</strong> Python's default <code>urllib</code> User-Agent was rejected at the API's edge (Cloudflare). Setting an explicit User-Agent fixed the scheduled jobs.</li>
+          <li><strong>Email over REST, not SMTP.</strong> Messages go out through the Zoho Mail API with OAuth refresh tokens, sent as the business mailbox.</li>
+          <li><strong>Back up before changing.</strong> Each live assistant config is saved to JSON before a prompt or voice change, so I can roll back.</li>
+          <li><strong>Humans approve anything that leaves.</strong> Outbound emails, charges and spend wait for my approval. Secrets are never printed in logs or agent sessions.</li>
+        </ul>
+        <p><span class="ev src">Source-verified</span> in the private agents workspace. Code available to walk through on request.</p>
+      </div>
+    </details>
+    <div class="links">
+      <a class="btn" href="../services/" >Where the receptionist is offered · cuvane.com/services</a>
+    </div>
+  </section>
+
+  <!-- 03 MusicAcademy -->
+  <section class="project" id="musicacademy" aria-labelledby="ma-title">
+    <div class="p-head">
+      <p class="p-num">03 · Independent software engineering <span class="ev own">Written by me</span></p>
+      <h2 id="ma-title">MusicAcademy</h2>
+      <p class="p-sub">Cross-platform music-school app · C# · Xamarin · Firebase</p>
+      <p class="p-intro">A music school has to keep track of students, teachers and lessons. I built a cross-platform app for that on my own, before AI coding tools, covering iPhone and Android from one shared C# codebase.</p>
+    </div>
+    <div class="qa two">
+      <div class="card">
+        <h3>What I built</h3>
+        <ul>
+          <li>Shared Xamarin.Forms UI and view models (MVVM) for iOS and Android, plus a UWP target</li>
+          <li>Student, teacher and lesson data</li>
+          <li>Platform-specific code where the shared layer wasn't enough: native share sheets, custom renderers, effects</li>
+          <li>Started on <strong>Azure</strong> (an Azure Mobile Apps backend with student, teacher and lesson tables, backed by Azure SQL), then moved to <strong>Firebase / Cloud Firestore</strong> with <strong>Firebase Authentication</strong></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Hard parts</h3>
+        <ul>
+          <li><strong>Dates across platforms:</strong> date/time values parsed and serialized differently between iOS, Android and the backend, so lessons could show up at the wrong time. I fixed the parsing and serialization so values round-trip consistently.</li>
+          <li><strong>Dependencies:</strong> managing NuGet packages and API versions across platform projects</li>
+          <li><strong>Native boundaries:</strong> working with Objective-C and Java APIs in platform-specific components</li>
+        </ul>
+      </div>
+      <div class="card wide">
+        <h3>Evidence</h3>
+        <ul class="chips gap-bottom"><li>C#</li><li>Xamarin.Forms 5</li><li>Xamarin.Essentials</li><li>SQLite</li><li>Azure Mobile Apps (Node.js)</li><li>Azure SQL</li><li>Firebase Auth</li><li>Cloud Firestore</li><li>NuGet</li><li>Objective-C</li><li>Java</li></ul>
+        <p><span class="ev src">Source-verified</span> The Xamarin app (iOS/Android/UWP, custom renderers, MVVM) and the Azure backend are on GitHub. You can browse <a href="https://github.com/MikePFlanagan/xamarin/tree/4225b5b9534a2e1d370a6615db02da7eb75286cd/MusicAcademyCRM" rel="noopener">the earlier MusicAcademyCRM build ↗</a> (public, 2020). Later versions are in private repos. <span class="ev self">Self-reported</span> The Firebase/Firestore migration, the date/time fixes and the Objective-C/Java work come from my own account; that code isn't published.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Crypto -->
+  <section class="project" id="crypto" aria-labelledby="crypto-title">
+    <div class="p-head">
+      <p class="p-num">04 · Independent software engineering <span class="ev own">Written by me</span> <span class="ev self">Self-reported</span></p>
+      <h2 id="crypto-title">Cryptocurrency Price Checker</h2>
+      <p class="p-sub">Go · public REST APIs</p>
+      <p class="p-intro">A command-line tool in Go that looks up current cryptocurrency prices, written by hand before AI coding tools.</p>
+    </div>
+    <div class="qa">
+      <div class="card">
+        <h3>Technical challenge</h3>
+        <p>I started with the Coinbase API, but the Go examples I could find no longer matched the API's versioning conventions, so the authenticated calls wouldn't work as written.</p>
+      </div>
+      <div class="card">
+        <h3>What I did</h3>
+        <p>Since price lookups didn't need an account, I switched to <strong>public, unauthenticated market-data endpoints</strong> and finished the tool on those. To be clear, this does <strong>not</strong> use authenticated Coinbase API v2.</p>
+      </div>
+      <div class="card">
+        <h3>Takeaway</h3>
+        <p>When third-party examples fall behind an API, check what the feature actually needs. Often the simplest supported endpoint is the right one.</p>
+      </div>
+    </div>
+    <p class="note">The source isn't published yet. <strong>Evidence to add:</strong> a public repo or gist with the Go client.</p>
+  </section>
+
+  <!-- 05 Enterprise -->
+  <section class="project" id="enterprise" aria-labelledby="ent-title">
+    <div class="p-head">
+      <p class="p-num">05 · Enterprise systems · troubleshooting · operational improvement <span class="ev self">Self-reported</span></p>
+      <h2 id="ent-title">Enterprise Technical Support &amp; Automation</h2>
+      <p class="p-intro">Before building products, I supported people and systems in enterprise IT: figuring out why someone can't sign in, why a device won't enroll, or why a SaaS app behaves differently for one team. Then documenting it and escalating it cleanly.</p>
+    </div>
+    <div class="qa two">
+      <div class="card">
+        <h3>Environments</h3>
+        <ul class="chips"><li>Windows</li><li>macOS</li><li>Linux</li><li>Active Directory</li><li>Entra ID</li><li>Okta</li><li>Microsoft 365</li><li>Intune</li><li>Jira · JQL</li><li>Confluence</li></ul>
+      </div>
+      <div class="card">
+        <h3>Typical work</h3>
+        <ul>
+          <li>Identity, access and authentication issues across AD, Entra ID and Okta</li>
+          <li>Endpoint management and enrollment with Intune</li>
+          <li>SaaS application troubleshooting</li>
+          <li>Clear technical write-ups and escalations</li>
+        </ul>
+      </div>
+      <div class="card wide">
+        <h3>Example: ticket visibility for a support team</h3>
+        <p>Nobody could easily see the state of the ticket queue, so on my own initiative I wrote <strong>JQL queries, filters and Jira dashboards</strong> to show it. The <strong>Arizona technical support team adopted the dashboards</strong>. I then built separate dashboards for <strong>onboarding and offboarding</strong> workflows. I'm not citing metrics I can't back up.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="method" aria-labelledby="method-title">
+    <p class="kicker">How I work with AI</p>
+    <h2 id="method-title">AI writes a lot of my code. I own the engineering.</h2>
+    <p class="p-intro">These are the habits behind the projects above, and most of them are written into the repos as agent instructions.</p>
+    <ol class="principles">
+      <li><strong>Define the problem first</strong><span>Each feature starts as a written spec of the workflow, the data and the acceptance criteria, before any agent writes code.</span></li>
+      <li><strong>Keep the architecture decisions</strong><span>Module boundaries, tenant isolation, where business logic lives, which services to use. Agents implement inside those rules.</span></li>
+      <li><strong>Verify, don't trust</strong><span>Tests, CI, typechecks and reading the diff. Security and outage reviews are written up and checked in.</span></li>
+      <li><strong>Guardrails in writing</strong><span>Agent instruction files state what never to do: print secrets, reset production data, spend money or send outreach without approval.</span></li>
+      <li><strong>Debug across boundaries</strong><span>Browser, API, database, third-party webhooks, DNS and hosting. Problems are rarely where they first appear.</span></li>
+      <li><strong>Be honest about attribution</strong><span>I say plainly which code I wrote and which I directed, as on this page.</span></li>
+    </ol>
+  </section>
+
+  <section class="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Want to go deeper?</h2>
+    <p>I'm glad to walk through any of these codebases live: the architecture, the hard bugs, and what I'd do differently.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="mailto:mike.flanagan@cuvane.com">mike.flanagan@cuvane.com</a>
+      <a class="btn" href="https://github.com/MikePFlanagan" rel="noopener">github.com/MikePFlanagan ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>&copy; 2026 Cuvane &middot; Michael Flanagan LLC</span>
+    <span><a href="mailto:hello@cuvane.com">hello@cuvane.com</a> &middot; <a href="../">Home</a> &middot; <a href="../company.html">Company</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
